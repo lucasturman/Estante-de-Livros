@@ -1,0 +1,363 @@
+{
+  "sections": [
+    {
+      "id": "ja-lidos",
+      "label": "Já Lidos",
+      "subtitle": "Arquivo de leituras concluídas ao longo dos anos."
+    },
+    {
+      "id": "2026",
+      "label": "2026",
+      "subtitle": "Leituras registradas no ano corrente."
+    },
+    {
+      "id": "2027",
+      "label": "2027",
+      "subtitle": "Próximas leituras planejadas na fila."
+    }
+  ],
+  "books": [
+    {
+      "id": "cem-anos-de-solidao",
+      "title": "Cem Anos de Solidão",
+      "author": "Gabriel García Márquez",
+      "section": "ja-lidos",
+      "format": "fisico",
+      "coverUrl": "/src/assets/images/cover_cem_anos_1798576965740.jpg",
+      "coverScale": 1.38,
+      "coverPalette": {
+        "bg": "#15322C",
+        "text": "#F5F1E6",
+        "accent": "#C9A24B",
+        "motif": "botanical"
+      },
+      "genre": "Realismo Mágico",
+      "tags": ["clássico", "américa latina", "família"],
+      "rating": 5,
+      "status": "lido",
+      "dateFinished": "2024-11-18",
+      "pages": 448,
+      "publisher": "Record",
+      "language": "Português",
+      "notes": "Saga inesquecível da família Buendía em Macondo. Ritmo hipnótico do início ao fim."
+    },
+    {
+      "id": "ensaio-sobre-a-cegueira",
+      "title": "Ensaio sobre a Cegueira",
+      "author": "José Saramago",
+      "section": "ja-lidos",
+      "format": "digital",
+      "coverUrl": "/src/assets/images/cover_ensaio_cegueira_1798576966182.jpg",
+      "coverScale": 1.32,
+      "coverPalette": {
+        "bg": "#ECEBE6",
+        "text": "#1E1E1C",
+        "accent": "#8B887E",
+        "motif": "arch"
+      },
+      "genre": "Ficção Literária",
+      "tags": ["distopia", "português", "nobel"],
+      "rating": 5,
+      "status": "lido",
+      "dateFinished": "2025-02-09",
+      "pages": 312,
+      "publisher": "Companhia das Letras",
+      "language": "Português",
+      "notes": "Uma metáfora perturbadora e lúcida sobre empatia e fragilidade social."
+    },
+    {
+      "id": "torto-arado",
+      "title": "Torto Arado",
+      "author": "Itamar Vieira Junior",
+      "section": "ja-lidos",
+      "format": "fisico",
+      "coverUrl": "/src/assets/images/cover_torto_arado_1798576966573.jpg",
+      "coverScale": 1.04,
+      "coverPalette": {
+        "bg": "#7D3721",
+        "text": "#F6F0E3",
+        "accent": "#D6A858",
+        "motif": "horizon"
+      },
+      "genre": "Romance Brasileiro",
+      "tags": ["brasil", "contemporâneo", "sertão"],
+      "rating": 5,
+      "status": "lido",
+      "dateFinished": "2025-06-21",
+      "pages": 264,
+      "publisher": "Todavia",
+      "language": "Português",
+      "notes": "Prosa lírica e forte sobre memória, terra e irmandade na Chapada Diamantina."
+    },
+    {
+      "id": "o-estrangeiro",
+      "title": "O Estrangeiro",
+      "author": "Albert Camus",
+      "section": "ja-lidos",
+      "format": "digital",
+      "coverUrl": "/src/assets/images/cover_estrangeiro_1798576966855.jpg",
+      "coverScale": 1.08,
+      "coverPalette": {
+        "bg": "#1D4E89",
+        "text": "#F8F7F2",
+        "accent": "#E04F26",
+        "motif": "orbit"
+      },
+      "genre": "Ficção Filosófica",
+      "tags": ["clássico", "existencialismo", "frança"],
+      "rating": 4.5,
+      "status": "lido",
+      "dateFinished": "2024-08-03",
+      "pages": 128,
+      "publisher": "Record",
+      "language": "Português",
+      "notes": "Curto, seco e luminoso como o sol de Argel. Releitura obrigatória."
+    },
+    {
+      "id": "grande-sertao-veredas",
+      "title": "Grande Sertão: Veredas",
+      "author": "João Guimarães Rosa",
+      "section": "ja-lidos",
+      "format": "fisico",
+      "coverPalette": {
+        "bg": "#2B2621",
+        "text": "#F2E9DA",
+        "accent": "#C77D3A",
+        "motif": "horizon"
+      },
+      "genre": "Romance Brasileiro",
+      "tags": ["clássico", "brasil", "sertão"],
+      "rating": 5,
+      "status": "lido",
+      "dateFinished": "2024-04-12",
+      "pages": 624,
+      "publisher": "Companhia das Letras",
+      "language": "Português",
+      "notes": "Travessia exigente que recompensa cada página com invenção verbal única."
+    },
+    {
+      "id": "dom-casmurro",
+      "title": "Dom Casmurro",
+      "author": "Machado de Assis",
+      "section": "ja-lidos",
+      "format": "fisico",
+      "coverPalette": {
+        "bg": "#1E2A38",
+        "text": "#F4F1EA",
+        "accent": "#8FA6BC",
+        "motif": "frame"
+      },
+      "genre": "Romance Brasileiro",
+      "tags": ["clássico", "brasil", "século xix"],
+      "rating": 5,
+      "status": "lido",
+      "dateFinished": "2023-10-29",
+      "pages": 256,
+      "publisher": "Penguin-Companhia",
+      "language": "Português",
+      "notes": "Ironia cirúrgica em cada capítulo curto; melhor a cada releitura."
+    },
+    {
+      "id": "a-hora-da-estrela",
+      "title": "A Hora da Estrela",
+      "author": "Clarice Lispector",
+      "section": "ja-lidos",
+      "format": "digital",
+      "coverPalette": {
+        "bg": "#F0EDE6",
+        "text": "#181816",
+        "accent": "#1D4ED8",
+        "motif": "orbit"
+      },
+      "genre": "Ficção Literária",
+      "tags": ["brasil", "novela", "introspecção"],
+      "rating": 4.5,
+      "status": "lido",
+      "dateFinished": "2025-09-14",
+      "pages": 88,
+      "publisher": "Rocco",
+      "language": "Português",
+      "notes": "Pequeno em páginas e imenso em delicadeza narrativa."
+    },
+    {
+      "id": "quarto-de-despejo",
+      "title": "Quarto de Despejo",
+      "author": "Carolina Maria de Jesus",
+      "section": "ja-lidos",
+      "format": "fisico",
+      "coverPalette": {
+        "bg": "#3A3A36",
+        "text": "#F6F3EC",
+        "accent": "#D4A359",
+        "motif": "grid"
+      },
+      "genre": "Não Ficção",
+      "tags": ["diário", "brasil", "memórias"],
+      "rating": 5,
+      "status": "lido",
+      "dateFinished": "2025-11-02",
+      "pages": 200,
+      "publisher": "Ática",
+      "language": "Português",
+      "notes": "Testemunho direto, comovente e essencial da literatura brasileira."
+    },
+    {
+      "id": "duna",
+      "title": "Duna",
+      "author": "Frank Herbert",
+      "section": "2026",
+      "format": "digital",
+      "coverUrl": "/src/assets/images/cover_duna_1798576966791.jpg",
+      "coverScale": 1.09,
+      "coverPalette": {
+        "bg": "#0F2537",
+        "text": "#F5EAD6",
+        "accent": "#C97A34",
+        "motif": "horizon"
+      },
+      "genre": "Ficção Científica",
+      "tags": ["épico", "política", "ecologia"],
+      "rating": 5,
+      "status": "lido",
+      "dateFinished": "2026-03-11",
+      "pages": 680,
+      "publisher": "Aleph",
+      "language": "Português",
+      "notes": "Construção de mundo monumental unindo ecologia, política e mito."
+    },
+    {
+      "id": "sapiens",
+      "title": "Sapiens: Uma Breve História da Humanidade",
+      "author": "Yuval Noah Harari",
+      "section": "2026",
+      "format": "fisico",
+      "coverUrl": "/src/assets/images/cover_sapiens_1798576967549.jpg",
+      "coverScale": 1.24,
+      "coverPalette": {
+        "bg": "#EFECE5",
+        "text": "#1C1B18",
+        "accent": "#A67C3E",
+        "motif": "orbit"
+      },
+      "genre": "Não Ficção",
+      "tags": ["história", "ciência", "ensaio"],
+      "rating": 4,
+      "status": "lido",
+      "dateFinished": "2026-06-27",
+      "pages": 464,
+      "publisher": "Companhia das Letras",
+      "language": "Português",
+      "notes": "Síntese ágil das revoluções cognitiva, agrícola e científica."
+    },
+    {
+      "id": "o-processo",
+      "title": "O Processo",
+      "author": "Franz Kafka",
+      "section": "2026",
+      "format": "digital",
+      "coverPalette": {
+        "bg": "#181818",
+        "text": "#F3F1EC",
+        "accent": "#9CA3AF",
+        "motif": "grid"
+      },
+      "genre": "Ficção Literária",
+      "tags": ["clássico", "absurdo", "europa"],
+      "rating": 4.5,
+      "status": "lido",
+      "dateFinished": "2026-09-05",
+      "pages": 256,
+      "publisher": "Companhia das Letras",
+      "language": "Português",
+      "notes": "Atmosfera sufocante e humor seco que continuam absurdamente atuais."
+    },
+    {
+      "id": "ideias-para-adiar-o-fim-do-mundo",
+      "title": "Ideias para Adiar o Fim do Mundo",
+      "author": "Ailton Krenak",
+      "section": "2026",
+      "format": "fisico",
+      "coverPalette": {
+        "bg": "#213E36",
+        "text": "#F5F2EB",
+        "accent": "#7FB09C",
+        "motif": "botanical"
+      },
+      "genre": "Não Ficção",
+      "tags": ["ensaio", "brasil", "ecologia"],
+      "rating": 4.5,
+      "status": "lido",
+      "dateFinished": "2026-11-19",
+      "pages": 104,
+      "publisher": "Companhia das Letras",
+      "language": "Português",
+      "notes": "Leitura rápida e transformadora sobre a nossa relação com a terra."
+    },
+    {
+      "id": "os-irmaos-karamazov",
+      "title": "Os Irmãos Karamázov",
+      "author": "Fiódor Dostoiévski",
+      "section": "2027",
+      "format": "fisico",
+      "coverPalette": {
+        "bg": "#3A1F24",
+        "text": "#F5ECEA",
+        "accent": "#C98D74",
+        "motif": "arch"
+      },
+      "genre": "Ficção Filosófica",
+      "tags": ["clássico", "rússia", "calhamaço"],
+      "rating": null,
+      "status": "quero-ler",
+      "dateFinished": null,
+      "pages": 944,
+      "publisher": "Editora 34",
+      "language": "Português",
+      "notes": "Projeto principal de leitura lenta para o primeiro semestre de 2027."
+    },
+    {
+      "id": "cidades-invisiveis",
+      "title": "As Cidades Invisíveis",
+      "author": "Italo Calvino",
+      "section": "2027",
+      "format": "digital",
+      "coverPalette": {
+        "bg": "#233B5D",
+        "text": "#F4F3EE",
+        "accent": "#90B4D4",
+        "motif": "frame"
+      },
+      "genre": "Ficção Literária",
+      "tags": ["poético", "itália", "arquitetura"],
+      "rating": null,
+      "status": "quero-ler",
+      "dateFinished": null,
+      "pages": 160,
+      "publisher": "Companhia das Letras",
+      "language": "Português",
+      "notes": "Para ler em pequenas doses, como um caderno de arquitetura imaginária."
+    },
+    {
+      "id": "solaris",
+      "title": "Solaris",
+      "author": "Stanisław Lem",
+      "section": "2027",
+      "format": "digital",
+      "coverPalette": {
+        "bg": "#1B2432",
+        "text": "#F0F2F5",
+        "accent": "#60A5FA",
+        "motif": "orbit"
+      },
+      "genre": "Ficção Científica",
+      "tags": ["clássico", "espaço", "psicologia"],
+      "rating": null,
+      "status": "quero-ler",
+      "dateFinished": null,
+      "pages": 248,
+      "publisher": "Aleph",
+      "language": "Português",
+      "notes": "Ficção científica contemplativa sobre os limites do contato com o desconhecido."
+    }
+  ]
+}

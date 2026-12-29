@@ -1,0 +1,6 @@
+{
+  "name": "Estante",
+  "description": "Biblioteca pessoal minimalista para registrar, organizar e acompanhar livros lidos em formato físico e digital.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
