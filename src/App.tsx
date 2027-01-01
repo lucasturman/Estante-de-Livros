@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Plus, Search, Tablet, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Download, Plus, Search, X } from 'lucide-react';
 import rawCatalog from './data/books.json';
 import type {
   Book,
@@ -7,52 +7,78 @@ import type {
   BookSectionId,
   BooksCatalog,
 } from './types/book';
+import {
+  EMPTY_OVERRIDES,
+  hasOverrides,
+  loadShelfOverrides,
+  mergeCatalogWithOverrides,
+  saveShelfOverrides,
+  type ShelfOverrides,
+} from './lib/bookStorage';
 import { BookCard } from './components/BookCard';
 import { BookDetailModal } from './components/BookDetailModal';
-import { AddBookModal } from './components/AddBookModal';
-
-const STORAGE_KEY = 'estante_local_books_v1';
+import { BookEditorModal } from './components/BookEditorModal';
+import { ExportShelfModal } from './components/ExportShelfModal';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 const catalog = rawCatalog as BooksCatalog;
 
-function loadLocalBooks(): Book[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.map((item) => ({ ...item, isLocal: true }));
-  } catch {
-    return [];
-  }
-}
-
 export default function App() {
-  const [localBooks, setLocalBooks] = useState<Book[]>(() => loadLocalBooks());
-  const [activeSection, setActiveSection] = useState<BookSectionId>('ja-lidos');
+  const [overrides, setOverrides] = useState<ShelfOverrides>(EMPTY_OVERRIDES);
+  const [storageReady, setStorageReady] = useState(false);
+  const [activeSection, setActiveSection] = useState<BookSectionId>('2026');
   const [formatFilter, setFormatFilter] = useState<'todos' | BookFormat>('todos');
   const [genreFilter, setGenreFilter] = useState<string>('todos');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
-  const [manageModal, setManageModal] = useState<{
+  const [editorState, setEditorState] = useState<{
     open: boolean;
-    tab: 'form' | 'guide';
-  }>({ open: false, tab: 'form' });
+    book: Book | null;
+  }>({ open: false, book: null });
+  const [exportOpen, setExportOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (message: string) => {
+    setToast(message);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 2800);
+  };
+
+  // Load saved edits, uploads, and deletions from IndexedDB on startup
+  useEffect(() => {
+    let cancelled = false;
+    loadShelfOverrides().then((loaded) => {
+      if (!cancelled) {
+        setOverrides(loaded);
+        setStorageReady(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Persist overrides whenever user saves/edits/deletes a book
+  useEffect(() => {
+    if (!storageReady) return;
+    void saveShelfOverrides(overrides);
+  }, [overrides, storageReady]);
+
+  // Clean up toast timer on unmount
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const allBooks = useMemo<Book[]>(
-    () => [...catalog.books, ...localBooks],
-    [localBooks]
+    () => mergeCatalogWithOverrides(catalog.books, overrides),
+    [overrides]
   );
 
-  // Sync local additions to localStorage
-  useEffect(() => {
-    try {
-      const toStore = localBooks.map(({ isLocal: _ignored, ...rest }) => rest);
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [localBooks]);
+  const dirtyLocalChanges = useMemo(() => hasOverrides(overrides), [overrides]);
 
   // Keep header quick-nav active underline synced with scroll position
   useEffect(() => {
@@ -136,24 +162,71 @@ export default function App() {
     setSearchQuery('');
   };
 
-  const handleAddBook = (newBook: Book) => {
-    setLocalBooks((prev) => [...prev, newBook]);
-    // Smooth scroll to the section where the newly added book lives
-    window.setTimeout(() => {
-      handleScrollToSection(newBook.section);
-    }, 120);
+  const handleSaveBook = (savedBook: Book, isNew: boolean) => {
+    setOverrides((prev) => {
+      const nextUpserts = { ...prev.upserts, [savedBook.id]: savedBook };
+      const nextDeleted = prev.deletedIds.filter((id) => id !== savedBook.id);
+      const isBaseBook = catalog.books.some((b) => b.id === savedBook.id);
+      const nextAddedOrder =
+        isNew && !isBaseBook && !prev.addedOrder.includes(savedBook.id)
+          ? [...prev.addedOrder, savedBook.id]
+          : prev.addedOrder;
+
+      return {
+        upserts: nextUpserts,
+        deletedIds: nextDeleted,
+        addedOrder: nextAddedOrder,
+      };
+    });
+
+    if (isNew) {
+      showToast(`"${savedBook.title}" adicionado à estante.`);
+      window.setTimeout(() => handleScrollToSection(savedBook.section), 120);
+    } else {
+      showToast(`"${savedBook.title}" atualizado.`);
+    }
   };
 
-  const handleDeleteLocalBook = (bookId: string) => {
-    setLocalBooks((prev) => prev.filter((b) => b.id !== bookId));
+  const handleDeleteBook = (bookId: string) => {
+    const targetBook = allBooks.find((b) => b.id === bookId);
+    const isBaseBook = catalog.books.some((b) => b.id === bookId);
+
+    setOverrides((prev) => {
+      const nextUpserts = { ...prev.upserts };
+      delete nextUpserts[bookId];
+      const nextAddedOrder = prev.addedOrder.filter((id) => id !== bookId);
+      const nextDeleted = isBaseBook
+        ? Array.from(new Set([...prev.deletedIds, bookId]))
+        : prev.deletedIds;
+
+      return {
+        upserts: nextUpserts,
+        deletedIds: nextDeleted,
+        addedOrder: nextAddedOrder,
+      };
+    });
+
     setSelectedBookId(null);
+    if (targetBook) {
+      showToast(`"${targetBook.title}" excluído.`);
+    }
+  };
+
+  const handleEditFromDetail = (book: Book) => {
+    setSelectedBookId(null);
+    setEditorState({ open: true, book });
+  };
+
+  const handleResetAll = () => {
+    setOverrides(EMPTY_OVERRIDES);
+    showToast('Estante restaurada para os dados originais.');
   };
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#141413]">
       {/* Fixed 3-zone Top Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-[#E7E5E0]/90 bg-[#FAFAFA]/92 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1800px] items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6 lg:px-10">
           {/* Zone 1: Single wordmark */}
           <a
             href="#topo"
@@ -199,7 +272,7 @@ export default function App() {
           {/* Zone 3: Single primary action */}
           <button
             type="button"
-            onClick={() => setManageModal({ open: true, tab: 'form' })}
+            onClick={() => setEditorState({ open: true, book: null })}
             aria-label="Adicionar livro"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#141413] px-3 sm:px-4 text-[13px] font-medium text-white hover:bg-[#1D4ED8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
           >
@@ -209,40 +282,27 @@ export default function App() {
         </div>
       </header>
 
-      <main id="topo" className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pt-12">
+      <main id="topo" className="mx-auto max-w-[1800px] px-4 sm:px-6 lg:px-10 pt-10 pb-20 sm:pt-12">
         {/* Compact Editorial Header + Scalable Quick Controls */}
         <section className="flex flex-col gap-6 pb-8 border-b border-[#E7E5E0]">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1
-                className="font-serif text-[clamp(2rem,3.6vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.025em] text-[#141413]"
-                style={{ textWrap: 'balance' }}
-              >
-                Leituras registradas
-              </h1>
-              <p className="mt-2 text-[14px] text-[#5C5B57] tabular-nums">
-                {stats.total} {stats.total === 1 ? 'livro' : 'livros'}
-                <span className="mx-2 text-[#C7C4BC]" aria-hidden="true">
-                  ·
-                </span>
-                {stats.physical} {stats.physical === 1 ? 'físico' : 'físicos'}
-                <span className="mx-2 text-[#C7C4BC]" aria-hidden="true">
-                  ·
-                </span>
-                {stats.digital} {stats.digital === 1 ? 'digital' : 'digitais'}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-4 text-[12.5px] text-[#5C5B57]">
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <BookOpen className="h-3.5 w-3.5 text-[#141413]" aria-hidden="true" />
-                Físico
+          <div className="flex flex-col gap-2">
+            <h1
+              className="font-serif text-[clamp(2rem,3.6vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.025em] text-[#141413]"
+              style={{ textWrap: 'balance' }}
+            >
+              Leituras registradas
+            </h1>
+            <p className="text-[14px] text-[#5C5B57] tabular-nums">
+              {stats.total} {stats.total === 1 ? 'livro' : 'livros'}
+              <span className="mx-2 text-[#C7C4BC]" aria-hidden="true">
+                ·
               </span>
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <Tablet className="h-3.5 w-3.5 text-[#141413]" aria-hidden="true" />
-                Digital
+              {stats.physical} {stats.physical === 1 ? 'físico' : 'físicos'}
+              <span className="mx-2 text-[#C7C4BC]" aria-hidden="true">
+                ·
               </span>
-            </div>
+              {stats.digital} {stats.digital === 1 ? 'digital' : 'digitais'}
+            </p>
           </div>
 
           {/* Minimalist toolbar (format filter + genre + search) */}
@@ -325,6 +385,23 @@ export default function App() {
               )}
             </div>
           </div>
+
+          {/* Quiet local-edits bar shown only after adding/editing/deleting */}
+          {dirtyLocalChanges && (
+            <div className="flex flex-col gap-2 rounded-lg border border-[#E2E0DA] bg-white px-4 py-2.5 text-[13px] sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[#5C5B57]">
+                Você tem alterações salvas neste navegador. Para atualizar o site publicado, exporte os dados.
+              </p>
+              <button
+                type="button"
+                onClick={() => setExportOpen(true)}
+                className="inline-flex h-8 items-center gap-1.5 self-start sm:self-auto rounded-md border border-[#E2E0DA] bg-[#FAFAFA] px-3 text-[12.5px] font-medium text-[#141413] hover:bg-[#EFECE6] transition-colors whitespace-nowrap shrink-0"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Salvar para todos
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Scrollable Book Sections */}
@@ -358,7 +435,7 @@ export default function App() {
                 </div>
 
                 {sectionBooks.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 md:grid-cols-4 lg:grid-cols-5">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] sm:gap-x-5 sm:gap-y-8 lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
                     {sectionBooks.map((book) => (
                       <BookCard
                         key={book.id}
@@ -393,19 +470,22 @@ export default function App() {
 
       {/* Quiet Editorial Footer */}
       <footer className="border-t border-[#E7E5E0] bg-white">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-7 text-[13px] text-[#5C5B57] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>Estante pessoal — catálogo em JSON fácil de atualizar.</p>
-          <button
-            type="button"
-            onClick={() => setManageModal({ open: true, tab: 'guide' })}
-            className="text-left font-medium text-[#141413] underline-offset-4 hover:text-[#1D4ED8] hover:underline sm:text-right whitespace-nowrap shrink-0"
-          >
-            Guia de capas e JSON
-          </button>
+        <div className="mx-auto flex max-w-[1800px] flex-col gap-3 px-4 py-7 text-[13px] text-[#5C5B57] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
+          <p>Clique em qualquer livro para ver detalhes, editar ou excluir.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <PWAInstallButton />
+            <button
+              type="button"
+              onClick={() => setExportOpen(true)}
+              className="text-left font-medium text-[#141413] underline-offset-4 hover:text-[#1D4ED8] hover:underline sm:text-right whitespace-nowrap shrink-0"
+            >
+              Exportar dados e capas
+            </button>
+          </div>
         </div>
       </footer>
 
-      {/* Detail Lightbox Modal */}
+      {/* Detail Lightbox Modal (with Edit & Delete for every book) */}
       <BookDetailModal
         book={selectedBook}
         sectionLabel={selectedSectionLabel}
@@ -420,18 +500,45 @@ export default function App() {
             ? () => setSelectedBookId(filteredBooks[selectedIndex + 1].id)
             : undefined
         }
-        onDeleteLocal={handleDeleteLocalBook}
+        onEdit={handleEditFromDetail}
+        onDelete={handleDeleteBook}
       />
 
-      {/* Add Book & JSON / Cover Guide Modal */}
-      <AddBookModal
-        open={manageModal.open}
-        initialTab={manageModal.tab}
+      {/* Unified Visual Book & Cover Editor Modal */}
+      <BookEditorModal
+        open={editorState.open}
+        editingBook={editorState.book}
+        defaultSection={activeSection}
         sections={catalog.sections}
-        allBooks={allBooks}
-        onClose={() => setManageModal((prev) => ({ ...prev, open: false }))}
-        onAddBook={handleAddBook}
+        existingIds={allBooks.map((b) => b.id)}
+        onClose={() => setEditorState({ open: false, book: null })}
+        onSave={handleSaveBook}
+        onDelete={handleDeleteBook}
       />
+
+      {/* Simple Export / Restore Modal */}
+      <ExportShelfModal
+        open={exportOpen}
+        sections={catalog.sections}
+        books={allBooks}
+        hasChanges={dirtyLocalChanges}
+        onClose={() => setExportOpen(false)}
+        onResetAll={handleResetAll}
+      />
+
+      {/* Subtle transient confirmation toast */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-[#141413] px-4 py-2.5 text-[13px] font-medium text-white shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
+
+      {/* Offline connectivity banner */}
+      <OfflineIndicator />
     </div>
   );
 }

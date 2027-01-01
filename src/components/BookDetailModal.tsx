@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Pencil,
   Star,
   Tablet,
   Trash2,
   X,
 } from 'lucide-react';
 import type { Book } from '../types/book';
+import { getCoverCandidates } from '../lib/coverCandidates';
+import { getCoverImageStyle } from '../lib/imageTools';
 import { TypographicCover } from './TypographicCover';
 
 interface BookDetailModalProps {
@@ -17,7 +20,8 @@ interface BookDetailModalProps {
   onClose: () => void;
   onPrev?: () => void;
   onNext?: () => void;
-  onDeleteLocal?: (bookId: string) => void;
+  onEdit?: (book: Book) => void;
+  onDelete?: (bookId: string) => void;
 }
 
 const STATUS_LABELS: Record<Book['status'], string> = {
@@ -74,13 +78,20 @@ export function BookDetailModal({
   onClose,
   onPrev,
   onNext,
-  onDeleteLocal,
+  onEdit,
+  onDelete,
 }: BookDetailModalProps) {
-  const [imageError, setImageError] = useState(false);
+  const candidates = useMemo(
+    () => getCoverCandidates(book?.coverUrl),
+    [book?.coverUrl]
+  );
+  const [candidateIndex, setCandidateIndex] = useState(0);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
-    setImageError(false);
-  }, [book?.id]);
+    setCandidateIndex(0);
+    setConfirmDelete(false);
+  }, [book?.id, book?.coverUrl]);
 
   useEffect(() => {
     if (!book) return;
@@ -101,8 +112,13 @@ export function BookDetailModal({
   if (!book) return null;
 
   const isPhysical = book.format === 'fisico';
-  const showImage = Boolean(book.coverUrl) && !imageError;
-  const scale = book.coverScale ?? 1;
+  const currentSrc = candidates[candidateIndex];
+  const showImage = Boolean(currentSrc);
+  const imageStyle = getCoverImageStyle(
+    book.coverScale,
+    book.coverPosX,
+    book.coverPosY
+  );
   const finishedDate = formatDatePtBr(book.dateFinished);
 
   return (
@@ -129,15 +145,15 @@ export function BookDetailModal({
 
         {/* Left: Cover Artwork */}
         <div className="flex items-center justify-center bg-[#F4F3EF] p-6 sm:p-8">
-          <div className="book-cover-shadow relative aspect-[3/4] w-44 sm:w-52 md:w-full overflow-hidden rounded-lg bg-[#E7E5E0]">
+          <div className="book-cover-shadow relative aspect-[2/3] w-44 sm:w-52 md:w-full overflow-hidden rounded-lg bg-[#E7E5E0]">
             {showImage ? (
               <img
-                src={book.coverUrl}
+                src={currentSrc}
                 alt={`Capa de ${book.title}`}
                 referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
+                onError={() => setCandidateIndex((prev) => prev + 1)}
                 className="h-full w-full object-cover"
-                style={scale !== 1 ? { transform: `scale(${scale})` } : undefined}
+                style={imageStyle}
               />
             ) : (
               <TypographicCover
@@ -231,7 +247,7 @@ export function BookDetailModal({
             )}
           </div>
 
-          <div className="mt-7 flex items-center justify-between border-t border-[#E7E5E0] pt-4">
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E5E0] pt-4">
             <div className="flex items-center gap-2">
               {onPrev && (
                 <button
@@ -257,16 +273,53 @@ export function BookDetailModal({
               )}
             </div>
 
-            {book.isLocal && onDeleteLocal && (
-              <button
-                type="button"
-                onClick={() => onDeleteLocal(book.id)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-medium text-[#991B1B] hover:bg-[#FEF2F2] transition-colors whitespace-nowrap shrink-0"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Remover
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {confirmDelete ? (
+                <>
+                  <span className="text-[12px] font-medium text-[#991B1B]">
+                    Excluir?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onDelete?.(book.id)}
+                    className="h-9 rounded-md bg-[#991B1B] px-3 text-[12.5px] font-medium text-white hover:bg-[#7F1D1D] transition-colors whitespace-nowrap"
+                  >
+                    Confirmar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    className="h-9 rounded-md px-2.5 text-[12.5px] font-medium text-[#5C5B57] hover:bg-[#F3F2EE] transition-colors whitespace-nowrap"
+                  >
+                    Cancelar
+                  </button>
+                </>
+              ) : (
+                <>
+                  {onDelete && (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(true)}
+                      aria-label="Excluir livro"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium text-[#991B1B] hover:bg-[#FEF2F2] transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Excluir
+                    </button>
+                  )}
+                  {onEdit && (
+                    <button
+                      type="button"
+                      onClick={() => onEdit(book)}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#141413] px-3.5 text-[12.5px] font-medium text-white hover:bg-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      Editar
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

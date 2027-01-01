@@ -25,10 +25,14 @@ export interface Book {
   author: string;
   section: BookSectionId;
   format: BookFormat;
-  /** Caminho da imagem da capa (ex.: "/covers/meu-livro.webp" ou URL). Deixe vazio para usar capa tipográfica. */
+  /** Caminho da imagem da capa (ex.: "/capas/meu-livro.webp" ou ".jpg"). Deixe vazio para usar capa tipográfica. */
   coverUrl?: string;
-  /** Ajuste fino opcional de zoom caso a imagem tenha borda branca externa (padrão: 1). */
+  /** Zoom da capa (1 = padrão, até 2.5 = 250%). */
   coverScale?: number;
+  /** Posição horizontal da capa em % (0 = esquerda, 50 = centro, 100 = direita). */
+  coverPosX?: number;
+  /** Posição vertical da capa em % (0 = topo, 50 = centro, 100 = base). */
+  coverPosY?: number;
   /** Estilo da capa tipográfica usada quando não há coverUrl ou se a imagem falhar. */
   coverPalette?: CoverPalette;
   /** Campos prontos para filtros futuros (gênero, etiquetas, avaliação, páginas, editora, etc.). */

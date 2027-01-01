@@ -128,7 +128,13 @@ export function TypographicCover({ title, author, palette }: TypographicCoverPro
           {author}
         </p>
         <h3
-          className="font-serif text-[17px] sm:text-[18px] font-medium leading-[1.16] tracking-[-0.01em] line-clamp-4"
+          className={`font-serif font-medium tracking-[-0.01em] ${
+            title.length > 48
+              ? 'text-[13.5px] sm:text-[14px] leading-[1.2] line-clamp-5'
+              : title.length > 30
+                ? 'text-[15px] sm:text-[16px] leading-[1.18] line-clamp-4'
+                : 'text-[17px] sm:text-[18px] leading-[1.16] line-clamp-4'
+          }`}
           style={{ color: text, textWrap: 'balance' }}
         >
           {title}

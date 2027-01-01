@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Tablet } from 'lucide-react';
 import type { Book } from '../types/book';
+import { getCoverCandidates } from '../lib/coverCandidates';
+import { getCoverImageStyle } from '../lib/imageTools';
 import { TypographicCover } from './TypographicCover';
 
 interface BookCardProps {
@@ -9,11 +11,25 @@ interface BookCardProps {
 }
 
 export function BookCard({ book, onSelect }: BookCardProps) {
-  const [imageError, setImageError] = useState(false);
-  const showImage = Boolean(book.coverUrl) && !imageError;
+  const candidates = useMemo(
+    () => getCoverCandidates(book.coverUrl),
+    [book.coverUrl]
+  );
+  const [candidateIndex, setCandidateIndex] = useState(0);
+
+  useEffect(() => {
+    setCandidateIndex(0);
+  }, [book.coverUrl]);
+
+  const currentSrc = candidates[candidateIndex];
+  const showImage = Boolean(currentSrc);
   const isPhysical = book.format === 'fisico';
   const formatLabel = isPhysical ? 'Físico' : 'Digital';
-  const scale = book.coverScale ?? 1;
+  const imageStyle = getCoverImageStyle(
+    book.coverScale,
+    book.coverPosX,
+    book.coverPosY
+  );
 
   return (
     <article className="book-card group">
@@ -23,18 +39,18 @@ export function BookCard({ book, onSelect }: BookCardProps) {
         className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAFAFA] rounded-lg"
         aria-label={`Abrir detalhes de ${book.title}, de ${book.author} (${formatLabel})`}
       >
-        <div className="book-cover-shadow relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-[#EEEDE9] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1">
+        <div className="book-cover-shadow relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-[#EEEDE9] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1">
           {showImage ? (
             <>
               <img
-                src={book.coverUrl}
+                src={currentSrc}
                 alt={`Capa do livro ${book.title}, de ${book.author}`}
                 referrerPolicy="no-referrer"
                 loading="lazy"
                 decoding="async"
-                onError={() => setImageError(true)}
+                onError={() => setCandidateIndex((prev) => prev + 1)}
                 className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                style={scale !== 1 ? { transform: `scale(${scale})` } : undefined}
+                style={imageStyle}
               />
               {/* Subtle left spine light crease for realistic book presence */}
               <div
